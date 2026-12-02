@@ -83,7 +83,7 @@ export function analyzeCodeHealth(params: {
     if (!detectedErrors.some(e => e.includes('SyntaxError') || e.includes('IndentationError'))) {
       detectedErrors.push('SyntaxError or IndentationError detected in execution trace.');
     }
-  } else if (exitCode !== 0 || (stderr.trim() && !stdout.trim())) {
+  } else if (typeof exitCode === 'number' && Number.isFinite(exitCode) && exitCode !== 0) {
     executionStatus = 'runtime_error';
 
     // Parse error types from stderr
@@ -112,8 +112,20 @@ export function analyzeCodeHealth(params: {
     if (detectedErrors.length === 0) {
       detectedErrors.push(`Process exited with non-zero status code: ${exitCode}`);
     }
-  } else {
+  } else if (typeof exitCode === 'number' && Number.isFinite(exitCode)) {
+    // Exit 0 is success even when stderr has warnings or logs.
     executionStatus = 'success';
+  } else {
+    // The run was requested, but no exit code has been reported yet.
+    return {
+      syntaxStatus,
+      syntaxDetails: syntaxError || undefined,
+      executionStatus: 'idle',
+      detectedErrors,
+      qualityTips,
+      badgeColor: 'slate',
+      badgeLabel: 'Not Run Yet'
+    };
   }
 
   // Determine badge color and label

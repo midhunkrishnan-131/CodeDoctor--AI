@@ -53,6 +53,52 @@ test('analyzeCodeHealth accurately categorizes ZeroDivisionError', () => {
   assert.equal(health.badgeColor, 'rose');
 });
 
+test('analyzeCodeHealth treats exit code 0 with stderr as a successful run', () => {
+  const health = analyzeCodeHealth({
+    code: 'import warnings\nwarnings.warn("x")\n',
+    hasRun: true,
+    exitCode: 0,
+    stdout: '',
+    stderr: 'UserWarning: x',
+    syntaxValid: true
+  });
+
+  assert.equal(health.executionStatus, 'success');
+  assert.equal(health.badgeColor, 'emerald');
+  assert.equal(health.badgeLabel, 'Execution Passed');
+  assert.deepEqual(health.detectedErrors, []);
+});
+
+test('analyzeCodeHealth does not invent a runtime error before an exit code exists', () => {
+  const health = analyzeCodeHealth({
+    code: 'print(1)\n',
+    hasRun: true,
+    stdout: '',
+    stderr: '',
+    syntaxValid: true
+  });
+
+  assert.equal(health.executionStatus, 'idle');
+  assert.equal(health.badgeColor, 'slate');
+  assert.equal(health.badgeLabel, 'Not Run Yet');
+  assert.deepEqual(health.detectedErrors, []);
+});
+
+test('analyzeCodeHealth reports an unrecognized non-zero exit code', () => {
+  const health = analyzeCodeHealth({
+    code: 'import sys\nsys.exit(2)\n',
+    hasRun: true,
+    exitCode: 2,
+    stdout: '',
+    stderr: '',
+    syntaxValid: true
+  });
+
+  assert.equal(health.executionStatus, 'runtime_error');
+  assert.equal(health.badgeColor, 'rose');
+  assert.ok(health.detectedErrors.some(e => e.includes('status code: 2')));
+});
+
 test('analyzeCodeHealth handles syntax error and timeout', () => {
   const syntaxFail = analyzeCodeHealth({
     code: 'def bad_func(',
