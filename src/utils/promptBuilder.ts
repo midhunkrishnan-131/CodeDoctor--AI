@@ -52,11 +52,21 @@ export function getSystemPrompt(mode: DiagnosisMode): string {
   return COMPLETE_ANSWER_PROMPT;
 }
 
+/** Drop blank lines around source code without removing indentation. */
+function stripSurroundingBlankLines(source: string): string {
+  const lines = source.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  let start = 0;
+  let end = lines.length;
+  while (start < end && lines[start].trim() === '') start += 1;
+  while (end > start && lines[end - 1].trim() === '') end -= 1;
+  return lines.slice(start, end).join('\n');
+}
+
 export function buildUserPrompt(context: PromptContext): string {
   const parts: string[] = [];
   const problem = context.problemDescription.trim() || 'No explicit problem description provided. Please analyze the code and runtime error.';
   parts.push(`### PROGRAMMING PROBLEM:\n${problem}`);
-  parts.push(`\n### SUBMITTED SOURCE CODE (Python):\n\`\`\`python\n${context.sourceCode.trim()}\n\`\`\``);
+  parts.push(`\n### SUBMITTED SOURCE CODE (Python):\n\`\`\`python\n${stripSurroundingBlankLines(context.sourceCode)}\n\`\`\``);
 
   parts.push('\n### RUNTIME EXECUTION RESULTS:');
   parts.push(`- Exit Code: ${context.exitCode ?? 0}`);

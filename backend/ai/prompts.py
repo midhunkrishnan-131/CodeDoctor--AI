@@ -40,6 +40,20 @@ Format your response with the following sections:
 
 Keep your tone encouraging, insightful, and pedagogical."""
 
+def _strip_surrounding_blank_lines(source: str) -> str:
+    """Drop blank lines around source code without removing indentation."""
+    if not source:
+        return ""
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    start = 0
+    end = len(lines)
+    while start < end and lines[start].strip() == "":
+        start += 1
+    while end > start and lines[end - 1].strip() == "":
+        end -= 1
+    return "\n".join(lines[start:end])
+
+
 def build_user_prompt(
     problem_description: str,
     source_code: str,
@@ -51,7 +65,10 @@ def build_user_prompt(
 ) -> str:
     parts = []
     parts.append(f"### PROGRAMMING PROBLEM:\n{problem_description.strip() or 'No explicit problem description provided. Please analyze the code and runtime error.'}")
-    parts.append(f"\n### SUBMITTED SOURCE CODE (Python):\n```python\n{source_code.strip()}\n```")
+    parts.append(
+        "\n### SUBMITTED SOURCE CODE (Python):\n```python\n"
+        f"{_strip_surrounding_blank_lines(source_code)}\n```"
+    )
     
     parts.append("\n### RUNTIME EXECUTION RESULTS:")
     parts.append(f"- Exit Code: {exit_code}")
