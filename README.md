@@ -141,6 +141,10 @@ curl -s -X POST http://localhost:3000/api/execute \
 
 A diagnose body accepts `problem_description`, `source_code`, `execution_output`, `error_messages`, `selected_ai_mode` (`complete_answer` or `logic_suggestion`), and optional `api_key`, `model`, `exit_code`, and `execution_time_ms`.
 
+## API Documentation
+
+The optional FastAPI backend in `backend/` exposes the `/api` routes listed under [Usage](#usage). [docs/API.md](docs/API.md) is the full reference for those routes: request and response fields, status codes, and `curl` examples for health, models, execute, diagnose, and history. FastAPI also serves interactive docs at [http://localhost:8000/docs](http://localhost:8000/docs) while that server is running.
+
 ## Project structure
 
 ```
