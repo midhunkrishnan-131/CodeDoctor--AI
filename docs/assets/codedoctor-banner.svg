@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="410" viewBox="0 0 1200 410" role="img" aria-labelledby="t d">
+<title id="t">CodeDoctor AI</title><desc id="d">Illustration of a Python editor and a diagnosis card showing a division by zero error and a suggested edge-case fix.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11171a"/><stop offset="1" stop-color="#222b26"/></linearGradient>
+<linearGradient id="panel" x2="1" y2="1"><stop stop-color="#1c272a"/><stop offset="1" stop-color="#10181a"/></linearGradient>
+<pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" fill="none" stroke="#86a18d" stroke-opacity=".1"/></pattern>
+<filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="13" flood-color="#030908" flood-opacity=".48"/></filter>
+</defs>
+<rect width="1200" height="410" rx="28" fill="url(#bg)"/><rect x="1" y="1" width="1198" height="408" rx="27" fill="url(#grid)" stroke="#435249"/>
+<circle cx="1008" cy="85" r="160" fill="#cce95a" opacity=".035"/><circle cx="1008" cy="85" r="105" fill="none" stroke="#d6f25a" opacity=".12"/>
+<g font-family="Arial,Helvetica,sans-serif">
+<rect x="52" y="50" width="143" height="31" rx="15.5" fill="#28372c" stroke="#d6f25a" stroke-opacity=".5"/>
+<circle cx="69" cy="65.5" r="5" fill="#d6f25a"/><text x="83" y="70" fill="#d6f25a" font-size="12" font-weight="700" letter-spacing="1.1">PYTHON IDE</text>
+<text x="52" y="151" fill="#f4f7ed" font-size="63" font-weight="800" letter-spacing="-2.5">CodeDoctor</text><text x="52" y="218" fill="#d6f25a" font-size="70" font-weight="800" letter-spacing="-3">AI.</text>
+<text x="55" y="267" fill="#c6d1ca" font-size="23" font-weight="600">Run code. Understand errors.</text><text x="55" y="301" fill="#c6d1ca" font-size="23" font-weight="600">Fix bugs or learn with hints.</text>
+<g transform="translate(55 340)"><rect width="120" height="28" rx="7" fill="#d6f25a"/><text x="60" y="19" text-anchor="middle" fill="#18211b" font-size="13" font-weight="800">01 · EXECUTE</text><rect x="132" width="126" height="28" rx="7" fill="#34453a"/><text x="195" y="19" text-anchor="middle" fill="#e4eadc" font-size="13" font-weight="700">02 · DIAGNOSE</text><rect x="270" width="111" height="28" rx="7" fill="#34453a"/><text x="325" y="19" text-anchor="middle" fill="#e4eadc" font-size="13" font-weight="700">03 · LEARN</text></g>
+</g>
+<g filter="url(#shadow)" transform="translate(580 39)">
+<rect width="557" height="242" rx="16" fill="url(#panel)" stroke="#53685d"/>
+<path d="M0 16Q0 0 16 0H541Q557 0 557 16V42H0Z" fill="#2d3a3a"/>
+<circle cx="22" cy="21" r="5" fill="#f47778"/><circle cx="38" cy="21" r="5" fill="#f9c66c"/><circle cx="54" cy="21" r="5" fill="#8fd1a1"/><text font-family="monospace" x="79" y="26" font-size="14" fill="#d2ddd4">solution.py</text>
+<g font-family="monospace" font-size="19"><text x="25" y="85" fill="#6d837b">1</text><text x="62" y="85" fill="#d6f25a">def</text><text x="110" y="85" fill="#eff6ed">average(scores):</text><text x="25" y="117" fill="#6d837b">2</text><text x="82" y="117" fill="#91c7ff">return</text><text x="169" y="117" fill="#eff6ed">sum(scores) / len(scores)</text>
+<text x="25" y="149" fill="#6d837b">3</text><text x="62" y="181" fill="#eff6ed">print(average([]))</text><text x="25" y="181" fill="#6d837b">4</text></g><path d="M14 199H543" stroke="#43564f"/>
+<circle cx="30" cy="220" r="6" fill="#f47778"/><text x="47" y="225" fill="#f9a09b" font-family="monospace" font-size="16">ZeroDivisionError: division by zero</text></g>
+<g filter="url(#shadow)" transform="translate(720 259)">
+<rect width="417" height="108" rx="14" fill="#d6f25a"/><text x="22" y="27" fill="#334827" font-family="Arial,sans-serif" font-size="13" font-weight="800" letter-spacing="1.7">LOGIC SUGGESTION</text><path d="M22 37H395" stroke="#7b972f" opacity=".5"/><text x="22" y="66" fill="#1b2c1e" font-family="Arial,sans-serif" font-weight="700" font-size="19">What happens if scores is empty?</text><text x="22" y="90" fill="#455d36" font-family="Arial,sans-serif" font-size="15">Check the edge case before dividing.</text>
+</g></svg>

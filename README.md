@@ -1,199 +1,235 @@
+<p align="center">
+  <img src="docs/assets/codedoctor-banner.svg" width="920" alt="CodeDoctor AI — run Python, understand errors, fix with AI or learn with hints" />
+</p>
+
+<p align="center">
+  <a href="https://midhunkrishnan-131.github.io/CodeDoctor--AI/"><img alt="Project website" src="https://img.shields.io/badge/Project%20Website-171d20?style=for-the-badge&logo=github&logoColor=d6f25a" /></a>
+  <a href="https://midhunkrishnan-131.github.io/CodeDoctor--AI/app/"><img alt="Try demo workspace" src="https://img.shields.io/badge/Try%20Demo-d6f25a?style=for-the-badge&logo=googlechrome&logoColor=17201a" /></a>
+</p>
+
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-18232d?logo=react&logoColor=61dafb" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-18232d?logo=typescript&logoColor=3178c6" />
+  <img alt="Python" src="https://img.shields.io/badge/Python-18232d?logo=python&logoColor=ffdc52" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-18232d?logo=fastapi&logoColor=00c7b7" />
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-18232d?logo=sqlite&logoColor=74b9ff" />
+  <img alt="Groq and Gemini" src="https://img.shields.io/badge/AI-Groq%20%2B%20Gemini-171d20" />
+</p>
+
 # CodeDoctor AI
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Live demo](https://img.shields.io/badge/Live-GitHub%20Pages-d6f25a?labelColor=151413)](https://midhunkrishnan-131.github.io/CodeDoctor--AI/)
+**Run Python. Understand the bug. Learn how to fix it.**
 
-**Live:** [https://midhunkrishnan-131.github.io/CodeDoctor--AI/](https://midhunkrishnan-131.github.io/CodeDoctor--AI/) · **Demo workspace:** [https://midhunkrishnan-131.github.io/CodeDoctor--AI/app/](https://midhunkrishnan-131.github.io/CodeDoctor--AI/app/)
+CodeDoctor AI is a Python coding and debugging workspace that combines a Monaco editor, real execution output, and AI-assisted diagnosis. Instead of only asking a model to guess what went wrong, run your code first and pass the actual output and traceback into the diagnosis.
 
-CodeDoctor AI is an in-browser Python workspace for running a snippet and reading a diagnosis of what went wrong. It is for students and developers who want the editor, the traceback, and an explanation in one page.
+Choose a complete corrected program when you need a fix, or ask for logic hints when you want to solve the problem yourself.
 
-You write Python, or load one of the built-in buggy challenges, and the app runs it in a local Python process. You can then ask for a full corrected program, or for hints that are instructed to withhold the solution.
+[Demo workspace](https://midhunkrishnan-131.github.io/CodeDoctor--AI/app/) · [Installation](#installation) · [Architecture](#architecture) · [API reference](docs/API.md)
 
-## Features
+> [!NOTE]
+> The GitHub Pages workspace is a static demo. Its default execution is a browser simulation, not a real Python interpreter. Run a local backend for actual Python execution, AI diagnosis, and persistent history.
 
-- **Python editor.** [Monaco](https://microsoft.github.io/monaco-editor/) with syntax highlighting, line numbers, folding, and auto-closing brackets and quotes. The toolbar copies the buffer, downloads it as `solution.py`, resets it, clears it, or appends a `print("DEBUG:", locals())` line. `Ctrl+Enter` (or `Cmd+Enter`) runs the code.
-- **Local execution.** `POST /api/execute` writes the snippet to a temp directory and runs it with `python3`. The runner checks syntax with `compile`, passes stdin through, and reports stdout, stderr, exit code, and elapsed milliseconds. Settings sets the timeout from 2 to 15 seconds (default 5). On non-Windows systems the child process also gets a 256 MB address-space limit and a CPU limit. Stdout and stderr are truncated at 50,000 characters.
-- **Two diagnosis modes.** Complete Answer asks for the root cause, a full corrected Python program, an explanation of the edits, and test cases. The panel can apply the extracted Python block to the editor. Logic Suggestion uses a system prompt that forbids the full solution and asks for hints and questions instead.
-- **Code health bar.** After a run it labels the result as not run, passed, runtime error, syntax error, or timed out. It names common exceptions in the traceback (`ZeroDivisionError`, `IndexError`, `KeyError`, `RecursionError`, `TypeError`, `NameError`, `AttributeError`) and flags an empty buffer, no `print` or `return`, `while True` without `break`, and a bare `except: pass`.
-- **Five challenges.** Off-by-one, division by zero, broken recursion, a syntax and indentation error, and a two-sum logic bug. Open them from Challenges, or load the first one from the problem panel.
-- **Diagnosis history.** Each diagnosis is stored in SQLite at `backend/database/codedoctor.db` (problem text, source, stdout, stderr, exit code, timing, reply, model, and provider). History can search those fields, restore a session into the editor, or delete a row.
-- **Groq, with a Gemini fallback.** A Groq key saved in Settings (browser `localStorage`) is sent with the diagnose request. If that field is empty, the server uses `GROQ_API_KEY`. If neither key is set, it calls the Gemini API when `GEMINI_API_KEY` is set. With `npm run dev` or `npm start`, the model list is Llama 3.3 70B Versatile, Llama 3.1 8B Instant, Mixtral 8x7B, and a Gemini entry. The FastAPI process exposes a separate catalog from `backend/ai/groq_client.py`, and retries a Groq model HTTP 404 against `qwen/qwen3.8-27b`.
+## What you can do
 
-Running code does not call an AI provider. Diagnosis does.
+| Feature | What it does |
+| :--- | :--- |
+| **Python workspace** | Monaco editor, syntax highlighting, folding, copy/download, reset and debug helpers. |
+| **Real execution** | Run a snippet in a local Python subprocess and capture stdout, stderr, exit status, execution time and syntax errors. |
+| **Complete Answer** | Ask the AI for the root cause, corrected Python code, an explanation and suggested test cases. Apply the extracted code in the editor. |
+| **Logic Suggestion** | Request hints and guiding questions, rather than a full solution. |
+| **Code health** | See passing, syntax error, runtime error or timeout states and basic code warnings. |
+| **Practice challenges** | Five deliberately buggy Python exercises spanning boundary errors, recursion, indentation and logic. |
+| **Diagnosis history** | Save and restore previous diagnoses, search loaded history or remove records. |
+| **AI providers** | Groq chat completions, with a Gemini fallback when no Groq key is configured. |
 
-## Tech stack
+## How it works
 
-- React and TypeScript, bundled with Vite, styled with Tailwind CSS
-- Monaco Editor, Express for the production server (`server.ts`)
-- Python 3 standard library for the runner and for SQLite
-- Optional FastAPI app in `backend/` with the same `/api` routes
-- Groq chat completions, and Gemini `generateContent` when no Groq key is available
+```mermaid
+flowchart LR
+    A["Monaco editor"] --> B["Execute Python"]
+    B --> C["stdout / stderr<br/>exit code / timing"]
+    C --> D["Diagnosis request"]
+    A --> D
+    D --> E{"Choose mode"}
+    E --> F["Complete answer<br/>corrected code"]
+    E --> G["Logic suggestion<br/>guided hints"]
+    F --> H["Review and rerun"]
+    G --> H
+    D --> I["SQLite history"]
+    H --> A
+```
 
-Package versions live in `package.json` and `backend/requirements.txt`.
+Running Python does not call an AI provider. Diagnosis uses the code, problem description and last execution result already captured by the workspace. The AI output is advisory: review any correction and rerun it against your tests.
 
-## Prerequisites
+### Try a real example
 
-- Node.js 20.19+ or 22.12+ (the range Vite declares) and npm. These steps were run with Node.js 22.
-- Python 3 on `PATH` as `python3`. The Node API spawns that executable. These steps were run with Python 3.12. On Debian or Ubuntu, install the `python3-venv` package before creating the virtualenv below.
-- A Groq API key or a Gemini API key, only if you want diagnosis.
-- A Unix-like system if you want the memory and CPU limits. On Windows the runner skips `resource` limits. `run_app.bat` starts the FastAPI server with `python`.
+Load the division-by-zero challenge, or paste this into the editor:
+
+```python
+def average(scores):
+    return sum(scores) / len(scores)
+
+print(average([]))
+```
+
+Run it to observe `ZeroDivisionError`. Switch to **Logic Suggestion** to investigate the empty-list edge case yourself, or choose **Complete Answer** to request a corrected program with test cases.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    UI["React + TypeScript / Monaco"] --> N["Vite dev API or Express production"]
+    Static["Static HTML / CSS / JS client"] --> P["Optional FastAPI backend"]
+    N --> R["Python subprocess runner"]
+    P --> R
+    N --> AI["Groq / Gemini"]
+    P --> AI
+    N --> DB[("SQLite")]
+    P --> DB
+```
+
+| Layer | Technology |
+| :--- | :--- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, Monaco Editor |
+| Node API | Vite middleware and Express |
+| Optional Python API | FastAPI and Uvicorn |
+| Execution | Python 3 subprocess, temporary workspace, timeout and output capture |
+| AI | Groq, Gemini |
+| Persistence | SQLite |
+
+See [architecture documentation](docs/ARCHITECTURE.md) for the two client/server implementations and their differences.
 
 ## Installation
+
+### Prerequisites
+
+- Node.js 20.19+ or 22.12+ and npm (Node 22 was used in the previous project setup).
+- Python 3 available as `python3` for the Node API. On Windows, the FastAPI launcher uses `python`.
+- A Groq or Gemini API key is optional for executing code but required for AI diagnosis.
 
 ```bash
 git clone https://github.com/midhunkrishnan-131/CodeDoctor--AI.git
 cd CodeDoctor--AI
 npm install
 cp .env.example .env
-```
-
-Edit `.env` before you diagnose from environment variables. Leave it empty if you will paste a Groq key into Settings instead. `.env` is gitignored.
-
-The optional FastAPI server needs its own environment:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r backend/requirements.txt
-```
-
-## Configuration
-
-Set these names in `.env` or in the process environment. Keep the values out of git.
-
-| Name | Read by | Purpose |
-| --- | --- | --- |
-| `GROQ_API_KEY` | Vite dev API, Express, FastAPI | Groq key used when Settings does not send one |
-| `GROQ_MODEL` | Vite dev API, Express, FastAPI | Model id used when the request omits one |
-| `GEMINI_API_KEY` | Vite dev API, Express, FastAPI | Fallback used only when no Groq key is available |
-| `PORT` | Express (`npm start`) | Listen port for the production server |
-| `DISABLE_HMR` | Vite | When the value is `true`, hot reload and file watching stay off |
-
-`npm run dev`, `npm start`, and the FastAPI app all load a project-root `.env` file. A variable already set in the process environment is left as-is.
-
-Settings can also store a Groq key, the selected model, and the timeout in `localStorage`. A key saved there is sent on diagnose requests and is the one the server uses first.
-
-## Run and build
-
-Development UI and API, on port 3000:
-
-```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Production build, then the Express server (API plus `dist/`). It listens on `PORT`, or port 3000 when `PORT` is unset:
+### Configure AI
+
+Copy the example environment file and fill in your own values; never commit API keys.
+
+```dotenv
+GROQ_API_KEY=
+GROQ_MODEL=
+GEMINI_API_KEY=
+PORT=
+DISABLE_HMR=
+```
+
+The Groq key provided in the React client's Settings takes priority over the server's `GROQ_API_KEY`. If no Groq key is available, the backend can use `GEMINI_API_KEY`. Model catalogs differ between the Node and Python APIs; inspect `GET /api/models` for the server you are running. The React client stores its selected model, timeout and any entered key in browser local storage.
+
+### Production build
 
 ```bash
 npm run build
 npm start
 ```
 
-`npm run preview` serves the built files at [http://localhost:4173](http://localhost:4173). That preview does not mount the API. Use `npm run dev` or `npm start` when you need `/api`.
+Open [http://localhost:3000](http://localhost:3000), or the configured `PORT`. For a static Vite build preview use `npm run preview`; it does not include the API.
 
-Typecheck:
-
-```bash
-npm run lint
-```
-
-Optional FastAPI server, from the repository root, after the venv install above:
+### Optional FastAPI backend
 
 ```bash
-python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+python3 -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open [http://localhost:8000](http://localhost:8000). `/` redirects to the static client mounted from `html-css-js/` at `/vanilla`. Interactive docs are at [http://localhost:8000/docs](http://localhost:8000/docs).
+On Windows activate with `.venv\Scripts\activate`; `run_app.bat` is the included launcher.
 
-`html-css-js/` and `vanilla/` are the same static client (HTML, CSS, and JavaScript, Monaco loaded from a CDN). Open either `index.html` in a browser, or serve the folder yourself. Unless the page is already on port 8000 or 3000, it calls `http://localhost:8000`, and Settings can point it at another base URL. If that host is down, the page simulates execution in the browser. `run_app.bat` opens the browser and starts the FastAPI server on port 8000.
+- Workspace: [http://localhost:8000](http://localhost:8000) (redirects to `/vanilla/index.html`)
+- Interactive API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ## Usage
 
-1. Start the dev server and open the app.
-2. Describe the task in the problem panel, or load a challenge.
-3. Run with `Ctrl+Enter` / `Cmd+Enter`. If the program reads `input()`, put that text in the terminal's stdin field first.
-4. Choose Complete Answer or Logic Suggestion, then diagnose.
-5. In Complete Answer mode, apply the extracted program to the editor and run it again.
-6. Open History to search, restore, or delete a saved diagnosis.
+1. Enter a problem description or load one of the five built-in challenges.
+2. Write or edit Python; supply input in the React terminal's stdin field if needed.
+3. Run your code with **Ctrl+Enter** / **Cmd+Enter**.
+4. Look at the output, choose one of the diagnosis modes, and request a diagnosis.
+5. Review the suggestion or apply the generated correction in Complete Answer mode.
+6. Rerun and test the program. Use History to revisit previous diagnoses.
 
-The dev and production servers expose:
+## API documentation
 
-| Method | Path | Role |
-| --- | --- | --- |
-| `GET` | `/api/health` | Process status |
-| `GET` | `/api/models` | Model catalog |
-| `POST` | `/api/execute` | Run Python |
-| `POST` | `/api/diagnose` | Diagnose the current code and output |
-| `GET` | `/api/history` | List saved diagnoses |
-| `DELETE` | `/api/history/{id}` | Delete one row |
-
-The FastAPI server also implements `GET /api/history/{id}`.
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| GET | `/api/health` | Service status |
+| GET | `/api/models` | Available AI models |
+| POST | `/api/execute` | Execute code |
+| POST | `/api/diagnose` | Request a diagnosis |
+| GET | `/api/history` | List saved diagnoses |
+| DELETE | `/api/history/{id}` | Delete diagnosis |
+| GET | `/api/history/{id}` | Fetch one diagnosis (FastAPI only) |
 
 ```bash
-curl -s http://localhost:3000/api/health
-
 curl -s -X POST http://localhost:3000/api/execute \
   -H 'Content-Type: application/json' \
   -d '{"source_code":"print(2 + 2)\n","timeout":5,"stdin_input":""}'
 ```
 
-A diagnose body accepts `problem_description`, `source_code`, `execution_output`, `error_messages`, `selected_ai_mode` (`complete_answer` or `logic_suggestion`), and optional `api_key`, `model`, `exit_code`, and `execution_time_ms`.
-
-## API Documentation
-
-The optional FastAPI backend in `backend/` exposes the `/api` routes listed under [Usage](#usage). [docs/API.md](docs/API.md) is the full reference for those routes: request and response fields, status codes, and `curl` examples for health, models, execute, diagnose, and history. FastAPI also serves interactive docs at [http://localhost:8000/docs](http://localhost:8000/docs) while that server is running.
+Full request schemas, response fields and examples: [API reference](docs/API.md).
 
 ## Project structure
 
-```
+```text
 CodeDoctor--AI/
-├── index.html                 # Vite entry
-├── server.ts                  # Express production server (API + dist/)
-├── vite.config.ts             # React, Tailwind, and the dev API plugin
-├── package.json
-├── .env.example
-├── run_app.bat                # Windows launcher for the FastAPI server
-├── src/
-│   ├── App.tsx                # Editor, terminal, diagnosis, history
-│   ├── components/            # Navbar, editor, panels, modals, health bar
-│   ├── data/sampleProblems.ts # Five buggy challenges
-│   ├── server/
-│   │   ├── apiServer.ts       # Python spawn, SQLite bridge, Groq/Gemini
-│   │   └── viteMiddleware.ts  # /api routes on the Vite dev server
-│   └── utils/                 # Prompts, health checks, markdown parsing, tests
-├── backend/
-│   ├── main.py                # FastAPI app
-│   ├── config.py              # Environment loading
-│   ├── routes/api.py
-│   ├── services/              # Execute and diagnose
-│   ├── ai/                    # Groq client, prompts, response parsing
-│   ├── execution/runner.py    # Subprocess sandbox
-│   ├── database/db.py         # SQLite history (codedoctor.db)
+├── src/                   # React frontend and Node API
+│   ├── components/        # Editor, terminal, panels and modals
+│   ├── data/              # Built-in Python challenges
+│   ├── server/            # Vite middleware, execution and diagnosis
+│   └── utils/             # Prompts, parsers, health checks and tests
+├── backend/               # Optional FastAPI backend
+│   ├── ai/                # AI provider clients and diagnosis prompts
+│   ├── execution/         # Python subprocess runner
+│   ├── database/          # SQLite history
+│   ├── routes/            # REST endpoints
 │   └── requirements.txt
-├── html-css-js/               # Static client served at /vanilla
-└── vanilla/                   # Same static client as html-css-js/
+├── docs/                  # API, architecture and GitHub Pages demo
+├── html-css-js/           # Static frontend for FastAPI
+├── vanilla/               # Static client variant
+├── server.ts              # Express production entry point
+├── .env.example
+└── run_app.bat
 ```
 
 ## Testing
 
 ```bash
+npm run lint
 npx tsx --test src/utils/logic.test.ts
 python3 backend/execution/runner.py --self-test
 ```
 
-The Node tests cover the two system prompts, prompt assembly, code-health classification, and markdown code extraction. The Python self-test runs a short `print` snippet through the runner and prints JSON.
+The Node tests cover diagnosis prompts, prompt assembly, code-health classification and markdown extraction. The Python self-test executes a small snippet and reports JSON.
+
+## Important limitations
+
+- Python is the supported execution language.
+- The runner uses a temporary working directory, execution timeout, and CPU/address-space limits on supported Unix-like systems. It is **not a secure sandbox for untrusted code**. Run trusted snippets locally; do not expose the executor publicly without additional isolation and access controls.
+- The demo's browser simulation is not a substitute for real Python.
+- AI providers receive the source and execution context during diagnosis. Avoid including secrets or sensitive data. Saved diagnoses are kept locally in SQLite, and provider API keys entered into Settings are kept in the browser.
+- AI suggestions may be wrong. Verify the output with your own tests.
 
 ## Contributing
 
-Issues and pull requests are welcome.
-
-1. Fork the repository and branch from `main`.
-2. Run `npm install`. If you change the FastAPI app, install `backend/requirements.txt` in a virtualenv.
-3. Before opening a pull request, run `npm run lint`, the Node tests, and the Python self-test above.
-4. Leave secrets and local databases out of git. `.env` and `*.db` are already ignored.
+Issues and pull requests are welcome. Fork the repository, create a branch and run the checks above before opening a PR. Keep API keys, local databases and generated build artifacts out of commits.
 
 ## License
 
-This repository does not include a license file. All rights stay with the copyright holder until one is added.
+No license file is included in this repository. All rights remain with the copyright holder until a license is added.
+
+<p align="center">Built by <a href="https://github.com/midhunkrishnan-131">Midhun Krishnan</a></p>
